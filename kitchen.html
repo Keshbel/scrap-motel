@@ -200,8 +200,8 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/kitchen-Bcwd32-m.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/shiftData-CDPIOVN6.js">
+    <script type="module" crossorigin src="./assets/kitchen-DPp1ZRKk.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/shiftData-P2ihIxUa.js">
   </head>
   <body>
     <main>
@@ -236,5 +236,17 @@
       </aside>
       <output>…</output>
     </main>
+    <script>
+      if (new URLSearchParams(location.search).has('room')) {
+        for (const name of ['D6Extinguisher', 'D6Switch']) {
+          const preload = document.createElement('link');
+          preload.rel = 'preload';
+          preload.as = 'fetch';
+          preload.crossOrigin = 'anonymous';
+          preload.href = './assets/motel/' + name + '.glb';
+          document.head.append(preload);
+        }
+      }
+    </script>
   </body>
 </html>
