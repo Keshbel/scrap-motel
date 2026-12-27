@@ -1,0 +1,7 @@
+kyles — fluorescent light turn on hum buzz various.flac, Freesound 637546
+https://freesound.org/people/kyles/sounds/637546/
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Source: Freesound HQ MP3 preview. No video soundtrack.
+start-a / start-b: 29.52 / 58.30 seconds, 1.68 s each, HP 60 Hz, +9 dB, fades.
+hum: 5.0–9.5 s, HP 60 Hz, +7 dB, 0.5 s wraparound crossfade.
+All three converted to 32 kHz mono PCM16.

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title data-menu="title">Шлюз-приют — SCRAP SIGNAL</title>
+  <style>
+    :root {
+      --bg: #120c1b;
+      --ink: #0c0713;
+      --panel: #160f22;
+      --panel-edge: #352949;
+      --cream: #f2d8b3;
+      --paper: #ecd6b2;
+      --ochre: #e5a443;
+      --orange: #e86424;
+      --teal: #62d6cb;
+      --green: #5ed89a;
+      --red: #e85242;
+      --uv: #b392ff;
+      --text: #f5e9d5;
+      --muted: #a497b5;
+      --ui-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Consolas', 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ui-font);
+      touch-action: none;
+    }
+
+    #game-root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #viewport-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Ultra-minimal K-06 stamped industrial telemetry strip (zero SaaS boxes!) */
+    #top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: max(8px, env(safe-area-inset-top)) 16px 8px;
+      background: linear-gradient(180deg, rgba(12, 7, 19, 0.88) 0%, rgba(12, 7, 19, 0.45) 70%, rgba(12, 7, 19, 0) 100%);
+      pointer-events: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .hud-chip {
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-shadow: 0 2px 0 var(--ink);
+    }
+
+    .hud-chip .val {
+      color: var(--cream);
+      font-weight: 700;
+    }
+
+    .hud-chip.phase-tag {
+      background: var(--cream);
+      color: var(--ink);
+      padding: 2px 8px;
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      text-shadow: none;
+    }
+    .hud-chip.phase-tag .val { color: var(--ink); }
+
+    .hud-chip.battery .val {
+      color: var(--teal);
+      letter-spacing: 0.12em;
+    }
+    .hud-chip.danger .val { color: var(--red); }
+
+    /* Minimal comic-ink reticle label on hover */
+    #hover-tag {
+      position: absolute;
+      top: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 11;
+      padding: 3px 10px;
+      background: var(--ink);
+      border: 2px solid var(--cream);
+      box-shadow: 3px 3px 0 rgba(6, 3, 12, 0.9);
+      color: var(--cream);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+
+    #hover-tag.visible { opacity: 1; }
+
+    /* Gritty No, I'm Not a Human x K-06 Comic Dialogue Dock */
+    #subtitle-dock {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(12px, env(safe-area-inset-bottom));
+      width: min(680px, calc(100vw - 28px));
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      transition: opacity 0.2s ease, top 0.25s ease, bottom 0.25s ease;
+    }
+
+    /* Cleanly tucked along the lower window bezel during Night — never blocks face, hands or console */
+    #subtitle-dock.night-pos {
+      bottom: auto;
+      top: 56%;
+      width: min(580px, calc(100vw - 36px));
+    }
+
+    #intercom-box {
+      position: relative;
+      background: rgba(14, 9, 22, 0.94);
+      border: 2px solid var(--panel-edge);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 13px 16px 11px;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    #intercom-box.silent {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    #intercom-speaker {
+      position: absolute;
+      top: -11px;
+      left: 12px;
+      background: var(--ochre);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 1px 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    #intercom-text {
+      font-size: 15px;
+      line-height: 1.42;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Tactile K-06 stamped comic dialogue & workbench action buttons */
+    #day-actions-bar {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    #day-actions-bar.visible { display: flex; }
+
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--cream);
+      background: var(--panel);
+      padding: 5px 10px;
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .pill-group { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+    .diegetic-pill {
+      appearance: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 7px 13px;
+      cursor: pointer;
+      background: var(--panel);
+      color: var(--cream);
+      border: 2px solid var(--ink);
+      outline: 1px solid var(--panel-edge);
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.08s ease, background 0.1s ease, color 0.1s ease;
+    }
+
+    .diegetic-pill:hover {
+      background: var(--cream);
+      color: var(--ink);
+      transform: translate(-1px, -1px);
+    }
+    .diegetic-pill:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+    .diegetic-pill.uv.active { background: var(--uv); color: var(--ink); }
+    .diegetic-pill.sell { border-color: var(--ink); outline-color: var(--green); color: var(--green); }
+    .diegetic-pill.sell:hover { background: var(--green); color: var(--ink); }
+    .diegetic-pill.purge { border-color: var(--ink); outline-color: var(--orange); color: #ff9c6e; }
+    .diegetic-pill.purge:hover { background: var(--orange); color: var(--ink); }
+
+    /* Physical Cream-Paper Clipboard Field Manual (K-06 paper aesthetic!) */
+    #dossier-panel {
+      position: absolute;
+      top: 46px;
+      right: 16px;
+      width: min(300px, calc(100vw - 32px));
+      z-index: 15;
+      background: var(--paper);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 rgba(8, 4, 14, 0.85);
+      padding: 14px 15px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.48;
+      display: none;
+    }
+
+    #dossier-panel.open { display: block; }
+    #dossier-panel h3 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--ink);
+      letter-spacing: 0.08em;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .dossier-row { margin-bottom: 7px; color: #241933; }
+    .dossier-row strong { color: #0b0612; }
+
+    /* Start / End overlay in K-06 enamel & comic ink style */
+    #screen-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(12, 7, 19, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #screen-overlay.hidden { display: none; }
+
+    .modal-card {
+      width: min(440px, 100%);
+      background: var(--panel);
+      border: 3px solid var(--ink);
+      outline: 2px solid var(--panel-edge);
+      box-shadow: 8px 8px 0 var(--ink);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .modal-card h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--cream);
+    }
+
+    .modal-card .tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--orange);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 2px 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .modal-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #ded2c2;
+    }
+
+    .summary-list {
+      border-top: 2px solid var(--panel-edge);
+      border-bottom: 2px solid var(--panel-edge);
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    .summary-line { display: flex; justify-content: space-between; gap: 8px; }
+    .summary-line.warn { color: var(--red); }
+    .summary-line.ok { color: var(--green); }
+
+    .primary-cta {
+      appearance: none;
+      border: 2px solid var(--ink);
+      background: var(--cream);
+      color: var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 11px 14px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+
+    .primary-cta:hover { background: var(--ochre); transform: translate(-1px, -1px); }
+    .primary-cta:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .primary-cta.secondary {
+      background: #241b34;
+      color: var(--cream);
+      font-size: 11.5px;
+      padding: 9px 10px;
+    }
+    .primary-cta.secondary:hover { background: var(--orange); color: var(--ink); }
+  </style>
+  <script type="module" crossorigin src="./assets/index-DdG-cmSU.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/shiftData-u4pvlHEP.js">
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="viewport-canvas"></canvas>
+
+    <div id="top-bar">
+      <div class="hud-group">
+        <div class="hud-chip phase-tag"><span class="val" id="phase-val" data-menu="shift">СМЕНА 01</span></div>
+        <div class="hud-chip" data-menu="quota">КВОТА <span class="val" id="quota-val">0 / 180 ¤</span></div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-chip battery" id="battery-chip" data-menu="battery">УФ/РАЦИЯ <span class="val" id="battery-val">▮▮▮▮▮▮</span></div>
+        <div class="hud-chip" id="queue-chip"><span class="val">1/4</span></div>
+      </div>
+    </div>
+
+    <div id="hover-tag"></div>
+
+    <div id="dossier-panel">
+      <h3><span data-menu="memo">ПАМЯТКА · ПРИЮТ-04</span><span id="dossier-close" style="cursor:pointer">[X]</span></h3>
+      <div id="dossier-content"></div>
+    </div>
+
+    <div id="subtitle-dock">
+      <div id="day-actions-bar"></div>
+      <div id="intercom-box" class="silent">
+        <div id="intercom-speaker" data-menu="shelter">ПРИЮТ-04</div>
+        <div id="intercom-text"></div>
+      </div>
+    </div>
+
+    <div id="screen-overlay">
+      <div class="modal-card" id="modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="tag" data-menu="tag">SCRAP SIGNAL // ПРИЮТ-04</div>
+          <select id="language" aria-label="Язык" style="background:var(--ink);color:var(--cream);padding:3px"></select>
+        </div>
+        <h1 data-menu="heading">Шлюз-приют старьёвщика</h1>
+        <p data-menu="blurb">
+          Ночью к шлюзу выходят люди из коридоров. Пускать в приют, выкупать их лом из лотка или захлопывать ставню — решать только тебе.
+        </p>
+        <div class="summary-list">
+          <div class="summary-line"><span data-menu="target">Квота смены</span><span>180 ¤</span></div>
+          <div class="summary-line"><span data-menu="bench">Верстак</span><span data-menu="slots">2 слота</span></div>
+          <div class="summary-line"><span data-menu="code">Код дня</span><span data-menu="omega">ОМЕГА-4</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+          <button class="primary-cta" id="start-btn" data-menu="start">НАЧАТЬ СМЕНУ (НОЧЬ 1)</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <button class="primary-cta secondary" id="start-night2-btn" data-menu="second">НОЧЬ 2</button>
+            <button class="primary-cta secondary" id="lookdev-cabin-btn" data-menu="shelter">ПРИЮТ-04</button>
+            <button class="primary-cta secondary" id="lookdev-wb-btn" data-menu="workbench">ВЕРСТАК</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="primary-cta secondary" onclick="location.href='./kitchen.html?room=hall'" data-menu="hall">ОСМОТР МОТЕЛЯ</button>
+            <button class="primary-cta secondary" onclick="location.href='./kitchen.html'" data-menu="kitchen">КУХНЯ · ПРОБА</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
