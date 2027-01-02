@@ -83,6 +83,7 @@
         cursor: ew-resize;
       }
       output {
+        white-space: pre-line;
         position: absolute;
         bottom: 15%;
         left: 50%;
@@ -94,6 +95,13 @@
         line-height: 1.55;
         z-index: 2;
         pointer-events: none;
+      }
+      output .tenant-name {
+        display: block;
+        margin-bottom: .45em;
+        color: #ffba68;
+        font: bold .83em monospace;
+        letter-spacing: .12em;
       }
       output > div {
         display: flex;
@@ -108,6 +116,8 @@
         letter-spacing: 0;
       }
       output:empty,
+      .game-loading nav,
+      .game-loading #exits,
       .clean nav,
       .clean aside {
         display: none;
@@ -200,9 +210,12 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/kitchen-BJlH4F78.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/shiftData-Cd4AP2KU.js">
-    <link rel="stylesheet" crossorigin href="./assets/kitchen-H2bsOqFf.css">
+    <script type="module" crossorigin src="./assets/kitchen-BSBz9PL_.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-B5U0W3t5.js">
+    <link rel="modulepreload" crossorigin href="./assets/locale-CgdvcXRp.js">
+    <link rel="modulepreload" crossorigin href="./assets/AudioSynth-CPa6-3b0.js">
+    <link rel="modulepreload" crossorigin href="./assets/saveGame-Dfd4U5EJ.js">
+    <link rel="stylesheet" crossorigin href="./assets/kitchen-Bi0kDKjD.css">
   </head>
   <body>
     <main>
@@ -238,7 +251,9 @@
       <output>…</output>
     </main>
     <script>
-      if (new URLSearchParams(location.search).has('room')) {
+      const params = new URLSearchParams(location.search);
+      if (params.has('room')) {
+        document.body.classList.add('game-loading');
         for (const name of ['D6Extinguisher', 'D6Switch']) {
           const preload = document.createElement('link');
           preload.rel = 'preload';

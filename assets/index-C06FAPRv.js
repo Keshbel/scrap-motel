@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./main-Aro9ufQ3.js","./locale-CgdvcXRp.js","./AudioSynth-CPa6-3b0.js","./motelMenu-DX_7IkLa.js","./saveGame-Dfd4U5EJ.js","./motelMenu-BvtsPoyg.css"])))=>i.map(i=>d[i]);
+import{_ as e}from"./preload-helper-B5U0W3t5.js";new URLSearchParams(location.search).get("legacy")==="1"?(document.body.replaceChildren(document.querySelector("#legacy").content),e(()=>import("./main-Aro9ufQ3.js"),__vite__mapDeps([0,1,2]),import.meta.url)):e(()=>import("./motelMenu-DX_7IkLa.js"),__vite__mapDeps([3,4,1,5]),import.meta.url);

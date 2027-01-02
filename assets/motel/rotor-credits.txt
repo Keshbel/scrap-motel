@@ -1,0 +1,7 @@
+rotor.wav — edited alarm loop for Scrap: Motel
+WWS Siren (2015), Work With Sounds / Konrad Gutkowski, recording by Konrad Gutkowski and Jonathan Nicolai.
+https://commons.wikimedia.org/wiki/File:WWS_Siren.ogg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Pneumatische Sirene - Alarm (2004), Nallchen, public domain.
+https://commons.wikimedia.org/wiki/File:Pneumatische_Sirene_-_Alarm.ogg
+Changes to both recordings: trimmed, filtered, speed and pitch adjusted, layered, shaped and looped.
